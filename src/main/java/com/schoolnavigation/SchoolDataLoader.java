@@ -17,11 +17,7 @@ public class SchoolDataLoader {
 
     public static List<School> loadSchools() throws IOException {
 
-        Path filePath = Path.of(
-                System.getProperty("user.dir"),
-                "data",
-                "edmonton_schools.csv"
-        );
+        Path filePath = Path.of(System.getProperty("user.dir"), "data", "edmonton_schools.csv");
 
         List<School> schools = new ArrayList<>();
 
@@ -30,15 +26,12 @@ public class SchoolDataLoader {
                 .setSkipHeaderRecord(true)
                 .get();
 
-        try (Reader reader = Files.newBufferedReader(
-                filePath, StandardCharsets.UTF_8)) {
-
+        try (Reader reader = Files.newBufferedReader(filePath, StandardCharsets.UTF_8)) {
             // Remove UTF-8 BOM if present.
             reader.mark(1);
             if (reader.read() != '\uFEFF') {
                 reader.reset();
             }
-
             try (CSVParser parser = CSVParser.parse(reader, format)) {
 
                 for (CSVRecord record : parser) {
@@ -50,13 +43,9 @@ public class SchoolDataLoader {
                         String address = record.get("School Address").trim();
                         String postalCode = record.get("School Postal Code").trim();
 
-                        double latitude = Double.parseDouble(
-                                record.get("Latitude").trim()
-                        );
+                        double latitude = Double.parseDouble(record.get("Latitude").trim());
 
-                        double longitude = Double.parseDouble(
-                                record.get("Longitude").trim()
-                        );
+                        double longitude = Double.parseDouble(record.get("Longitude").trim());
 
                         schools.add(new School(
                                 name, type, grades, address,
@@ -64,10 +53,7 @@ public class SchoolDataLoader {
                         ));
 
                     } catch (NumberFormatException e) {
-                        throw new IOException(
-                                "Invalid coordinates in CSV record: "
-                                        + record.getRecordNumber(), e
-                        );
+                        throw new IOException("Invalid coordinates in CSV record: " + record.getRecordNumber(), e);
                     }
                 }
             }

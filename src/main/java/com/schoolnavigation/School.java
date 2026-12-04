@@ -1,4 +1,3 @@
-
 package com.schoolnavigation;
 
 public class School {
