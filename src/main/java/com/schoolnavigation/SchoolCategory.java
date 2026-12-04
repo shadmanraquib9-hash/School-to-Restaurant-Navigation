@@ -6,24 +6,29 @@ import java.util.Set;
 // Groups the Edmonton school type codes into the options a family looks for.
 public enum SchoolCategory {
 
-    ALL("All Schools", "schools"),
-    ELEMENTARY("Elementary (K to Gr 9)", "elementary schools", "EL", "EJ"),
-    HIGH_SCHOOL("High School (Gr 7 to 12)", "high schools", "JR", "JS", "SR", "EJS"),
-    SPECIAL("Special Ed / Programs", "special ed / program schools", "SP");
+    ALL("All Schools", "school"),
+    ELEMENTARY("Elementary (K to Gr 9)", "elementary school", "EL", "EJ"),
+    HIGH_SCHOOL("High School (Gr 7 to 12)", "high school", "JR", "JS", "SR", "EJS"),
+    SPECIAL("Special Ed / Programs", "special ed / program school", "SP");
 
     private final String label;
-    private final String pluralName;
+    private final String singularName;
     private final Set<String> typeCodes;
 
-    SchoolCategory(String label, String pluralName, String... typeCodes) {
+    SchoolCategory(String label, String singularName, String... typeCodes) {
         this.label = label;
-        this.pluralName = pluralName;
+        this.singularName = singularName;
         this.typeCodes = Set.of(typeCodes);
     }
 
-    // For sentences, e.g. "3 high schools in Strathcona".
+    // For sentences without a count, e.g. "No high schools in Strathcona".
     public String getPluralName() {
-        return pluralName;
+        return singularName + "s";
+    }
+
+    // "1 high school", "3 high schools".
+    public String countText(int count) {
+        return count + " " + (count == 1 ? singularName : getPluralName());
     }
 
     public boolean matches(School school) {

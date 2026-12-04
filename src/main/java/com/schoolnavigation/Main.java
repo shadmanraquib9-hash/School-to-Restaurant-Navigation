@@ -150,7 +150,9 @@ public class Main extends Application {
 
         restaurantCheck = new CheckBox("Restaurants");
         restaurantCheck.setOnAction(event -> {
-            restaurantOverlay.setVisible(restaurantCheck.isSelected());
+            if (restaurantOverlay != null) {
+                restaurantOverlay.setVisible(restaurantCheck.isSelected());
+            }
         });
         restaurantCheck.setSelected(true);
 
@@ -524,6 +526,11 @@ public class Main extends Application {
 
     private void setupRestaurantClickHandler() {
 
+        // No map (e.g. ARCGIS_API_KEY missing): the error message is already shown.
+        if (mapView == null) {
+            return;
+        }
+
         mapView.setOnMouseClicked(event -> {
 
             if (event.getButton() != javafx.scene.input.MouseButton.PRIMARY) {
@@ -866,19 +873,19 @@ public class Main extends Application {
         String typeText = category.getPluralName();
 
         if (activeNeighbourhood == null) {
-            statusLabel.setText("Showing " + shown.size() + " " + typeText + " across Edmonton.");
+            statusLabel.setText("Showing " + category.countText(shown.size()) + " across Edmonton.");
             return;
         }
 
         String place = NeighbourhoodDirectory.displayName(activeNeighbourhood);
         List<Restaurant> localRestaurants = neighbourhoodDirectory.restaurantsIn(activeNeighbourhood);
 
-        selectedSchoolLabel.setText(buildNeighbourhoodSummary(place, typeText, matches, shown, reference));
+        selectedSchoolLabel.setText(buildNeighbourhoodSummary(place, category, matches, shown, reference));
         restaurantLabel.setText(buildRestaurantSummary(place, localRestaurants, reference));
 
         statusLabel.setText(matches.isEmpty()
                 ? "No " + typeText + " in " + place + ". Showing the " + shown.size() + " closest."
-                : place + ": " + matches.size() + " " + typeText + ", "
+                : place + ": " + category.countText(matches.size()) + ", "
                         + localRestaurants.size() + (localRestaurants.size() == 1 ? " restaurant." : " restaurants."));
 
         if (zoomToResults) {
@@ -904,7 +911,7 @@ public class Main extends Application {
         return activeNeighbourhood == null ? null : neighbourhoodDirectory.centreOf(activeNeighbourhood);
     }
 
-    private String buildNeighbourhoodSummary(String place, String typeText, List<School> matches,
+    private String buildNeighbourhoodSummary(String place, SchoolCategory category, List<School> matches,
                                              List<School> shown, double[] reference) {
         StringBuilder text = new StringBuilder("Neighbourhood: ").append(place);
         if (searchedProperty != null) {
@@ -913,13 +920,13 @@ public class Main extends Application {
         String distanceFrom = searchedProperty != null ? "from address" : "from neighbourhood centre";
 
         if (matches.isEmpty()) {
-            text.append("\n\nNo ").append(typeText).append(" in ").append(place).append(".");
+            text.append("\n\nNo ").append(category.getPluralName()).append(" in ").append(place).append(".");
             if (!shown.isEmpty()) {
                 text.append("\nClosest options (").append(distanceFrom).append("):");
                 appendSchoolLines(text, shown, reference, true);
             }
         } else {
-            text.append("\n\n").append(matches.size()).append(" ").append(typeText).append(" here");
+            text.append("\n\n").append(category.countText(matches.size())).append(" here");
             text.append(searchedProperty != null ? " (distance " + distanceFrom + "):" : ":");
             appendSchoolLines(text, matches, reference, searchedProperty != null);
         }
