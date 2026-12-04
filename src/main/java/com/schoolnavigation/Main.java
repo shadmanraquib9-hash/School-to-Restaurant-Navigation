@@ -31,6 +31,9 @@ import java.util.ArrayList;
 import java.util.List;
 import com.esri.arcgisruntime.symbology.SimpleLineSymbol;
 import java.util.Comparator;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
+import javafx.scene.control.TextField;
 
 public class Main extends Application {
 
@@ -53,6 +56,7 @@ public class Main extends Application {
     private List<Restaurant> restaurants = new ArrayList<>();
     private CheckBox restaurantCheck;
 
+
     @Override
     public void start(Stage stage) {
         // ---------------- MAIN LAYOUT ----------------
@@ -60,12 +64,20 @@ public class Main extends Application {
         root.setStyle("-fx-background-color: #f3f6fa;");
         statusLabel = new Label("Initializing application...");
         // ---------------- TOP HEADER ----------------
-        Label title = new Label("School Navigation");
-        title.setStyle("-fx-font-size: 23px;" + "-fx-font-weight: bold;" + "-fx-text-fill: white;");
-        Label subtitle = new Label("Edmonton School, Transit and Food Finder");
+        Label title = new Label("School to Restaurant Navigation");
+        title.setStyle(
+                "-fx-font-size: 23px;" +
+                        "-fx-font-weight: bold;" +
+                        "-fx-text-fill: white;"
+        );
+
+        Label subtitle = new Label("Edmonton School, Safety and Food Finder");
         subtitle.setStyle("-fx-text-fill: #dbeafe;" + "-fx-font-size: 12px;");
+
         VBox headerText = new VBox(4, title, subtitle);
+
         HBox header = new HBox(headerText);
+
         header.setPadding(new Insets(18, 25, 18, 25));
         header.setAlignment(Pos.CENTER_LEFT);
         header.setStyle("-fx-background-color: #1e3a5f;");
@@ -143,6 +155,20 @@ public class Main extends Application {
         leftSidebar.setStyle("-fx-background-color: white;");
         root.setLeft(leftSidebar);
 
+        // ---------------- LEFT SIDEBAR IMAGE----------------
+
+        Image student = new Image(
+                getClass().getResourceAsStream("/images/student.jpg")
+        );
+
+        ImageView studentView = new ImageView(student);
+
+        studentView.setFitWidth(200);
+        studentView.setFitHeight(270);
+
+        studentView.setPreserveRatio(false);
+        leftSidebar.getChildren().add(studentView);
+
         // ---------------- CENTRE MAP AREA ----------------
 
         Label mapTitle = new Label("Edmonton Map");
@@ -152,11 +178,10 @@ public class Main extends Application {
         mapContainer = new StackPane();
 
         mapContainer.setStyle("-fx-background-color: #e8eef5;" + "-fx-border-color: #cbd5e1;");
+        mapContainer.setPrefHeight(500);
+        mapContainer.setMaxHeight(500);
 
-        VBox mapArea = new VBox(12, mapTitle, mapContainer);
-        mapArea.setPadding(new Insets(20));
 
-        VBox.setVgrow(mapContainer, Priority.ALWAYS);
 
         // ---------------- ARCGIS MAP ----------------
 
@@ -235,6 +260,26 @@ public class Main extends Application {
                 System.out.println("Restaurant markers loaded: " + restaurants.size());
             } catch (Exception e) {e.printStackTrace();}
         }
+
+
+        // ---------------- BOTTOM STATUS ----------------
+
+        statusLabel.setStyle("-fx-text-fill: #475569; -fx-font-size: 12px;");
+        statusLabel.setMinWidth(260);
+
+        HBox bottomBar = new HBox(15, statusLabel);
+        bottomBar.setAlignment(Pos.CENTER_LEFT);
+        bottomBar.setPadding(new Insets(10, 20, 10, 20));
+        bottomBar.setMinHeight(48);
+        bottomBar.setPrefHeight(48);
+        bottomBar.setStyle("-fx-background-color: #e2e8f0;" + "-fx-border-color: #cbd5e1;");
+
+        root.setBottom(bottomBar);
+
+        VBox mapArea = new VBox(12, mapTitle, mapContainer, bottomBar);
+        mapArea.setPadding(new Insets(20));
+        VBox.setVgrow(mapContainer, Priority.ALWAYS);
+
         root.setCenter(mapArea);
 
         // ---------------- RIGHT SIDEBAR ----------------
@@ -271,6 +316,19 @@ public class Main extends Application {
 
         root.setRight(rightSidebar);
         setupRestaurantClickHandler();
+
+        // ---------------- RIGHT SIDEBAR IMAGE----------------
+
+        Image resturant = new Image(getClass().getResourceAsStream("/images/restaurant-flat-illustration.jpg"));
+
+        ImageView resturantView = new ImageView(resturant);
+
+        resturantView.setFitWidth(200);
+        resturantView.setFitHeight(150);
+
+        resturantView.setPreserveRatio(false);
+        rightSidebar.getChildren().add(resturantView);
+
         // ---------------- LOAD SCHOOL DATA ----------------
 
         List<School> schools = List.of();
@@ -342,13 +400,7 @@ public class Main extends Application {
         walkingRouteButton.setOnAction(event -> {findAndDisplayRoutes(false);});
         findSaferRouteButton.setOnAction(event -> {findAndDisplayRoutes(true);});
 
-        // ---------------- BOTTOM STATUS BAR ----------------
 
-        HBox statusBar = new HBox(statusLabel);
-        statusBar.setPadding(new Insets(10, 20, 10, 20));
-
-        statusBar.setStyle("-fx-background-color: #e2e8f0;" + "-fx-border-color: #cbd5e1;");
-        root.setBottom(statusBar);
 
         // ---------------- DISPLAY WINDOW ----------------
         Scene scene = new Scene(root, 1250, 750);
