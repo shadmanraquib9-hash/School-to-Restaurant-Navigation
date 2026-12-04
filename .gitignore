@@ -37,3 +37,6 @@ build/
 
 ### Mac OS ###
 .DS_Store
+### Downloaded at runtime from the Edmonton Open Data Portal (~50 MB) ###
+data/property_assessment_full.csv
+data/property_assessment_full.csv.part
