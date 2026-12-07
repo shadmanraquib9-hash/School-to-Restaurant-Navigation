@@ -15,6 +15,7 @@ import java.util.List;
 
 public class SchoolDataLoader {
 
+    // Reads edmonton_schools.csv from the working directory and returns its rows as a list of School objects; throws IOException if the file can't be read or a row has invalid latitude/longitude.
     public static List<School> loadSchools() throws IOException {
 
         Path filePath = Path.of(System.getProperty("user.dir"), "data", "edmonton_schools.csv");

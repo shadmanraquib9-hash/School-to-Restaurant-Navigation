@@ -7,8 +7,6 @@ public class Crime {
     private final String type;
     private final String intersection;
     private final String reportedYear;
-
-    // Coordinates from the CSV are in Web Mercator (EPSG:3857).
     private final double x;
     private final double y;
 

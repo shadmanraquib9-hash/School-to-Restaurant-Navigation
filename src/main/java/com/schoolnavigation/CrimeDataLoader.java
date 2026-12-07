@@ -13,6 +13,7 @@ import java.util.List;
 
 public class CrimeDataLoader {
 
+    // Reads crime.csv and returns its rows as a list of Crime objects; throws IOException if the file can't be read or a row has invalid x/y coordinates.
     public static List<Crime> loadCrimes() throws IOException {
         Path filePath = Path.of(System.getProperty("user.dir"), "data", "crime.csv");
         List<Crime> crimes = new ArrayList<>();

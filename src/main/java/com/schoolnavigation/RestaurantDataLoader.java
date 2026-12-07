@@ -14,6 +14,7 @@ import java.util.List;
 
 public class RestaurantDataLoader {
 
+    // Reads restaurant.csv from the working directory and returns its rows as a list of Restaurant objects; rows with a blank name or out-of-range coordinates are skipped, and unparseable coordinates throw an IOException.
     public static List<Restaurant> loadRestaurants()
             throws IOException {
 

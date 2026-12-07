@@ -19,6 +19,7 @@ public class CrimeRiskCalculator {
             "Violent Weapons", 5
     );
 
+    // Builds a risk grid by assigning each crime to a 90m cell and summing crime-category weights (default weight 1) per cell; returns a map of cell key ("x_y") to total risk.
     public static Map<String, Integer> calculateRisk(
             List<Crime> crimes) {
 

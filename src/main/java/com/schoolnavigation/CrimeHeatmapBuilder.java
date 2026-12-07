@@ -13,14 +13,17 @@ import java.util.List;
 import java.util.Map;
 import javafx.scene.paint.Color;
 
+// Builds a map overlay that visualizes crime density by grouping incidents into 90m cells and drawing cell as a colored square.
 public class CrimeHeatmapBuilder {
 
     private static final double CELL_SIZE = 90.0;
 
+    // Holds the number of crime incidents that fall inside one grid cell.
     private static class GridCell {
         int count = 0;
     }
 
+    // Counts crimes per 90 m grid cell, then adds one colored polygon per occupied cell to the given graphics overlay.
     public static void addCrimeHeatmap(
             GraphicsOverlay overlay,
             List<Crime> crimes) {
@@ -80,6 +83,7 @@ public class CrimeHeatmapBuilder {
         );
     }
 
+    // Returns a semi-transparent fill color for a cell based on its incident count: yellow (1-2), orange (3-5), deep orange (6-10), red (11+).
     private static Color getHeatmapColor(int count) {
 
         if (count <= 2) {return Color.web("#FFFF00", 0x66 / 255.0); // Yellow

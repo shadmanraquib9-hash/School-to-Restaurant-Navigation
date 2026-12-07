@@ -8,14 +8,18 @@ import java.util.concurrent.CompletableFuture;
 
 public class WalkingRouteService {
 
+    // URL of Esri's World Route service, for calculating walking routes.
     private static final String ROUTE_URL = "https://route-api.arcgis.com/arcgis/rest/services/World/Route/NAServer/Route_World";
 
+    // Web Mercator spatial reference used so all route geometry and grid math share one coordinate system.
     private static final SpatialReference WEB_MERCATOR = SpatialReferences.getWebMercator();
 
+    // Shared Esri RouteTask that sends route requests to ROUTE_URL.
     private static final RouteTask routeTask = new RouteTask(ROUTE_URL);
 
     private static final double ALTERNATIVE_OFFSET = 350.0;
 
+    // Holds the result of one calculated route: geometry, crime risk score, distance, and turn-by-turn directions.
     public static class SafeRouteResult {
         private final Polyline geometry;
         private final double riskScore;
@@ -43,6 +47,7 @@ public class WalkingRouteService {
         }
     }
 
+    // Pairs the fastest route with the safer alternative so the two can be compared; saferRoute may be null if no safer option was found.
     public static class RouteComparisonResult {
 
         private final SafeRouteResult fastestRoute;
@@ -62,6 +67,7 @@ public class WalkingRouteService {
         }
     }
 
+    // Calculates the fastest walking route and, one with lower crime risk for safer alternative; returns both as a RouteComparisonResult. (saferRoute will be null when no safer option is found)
     public static CompletableFuture<RouteComparisonResult> findRoutes(
             Point start,
             Point destination,
@@ -122,6 +128,7 @@ public class WalkingRouteService {
         });
     }
 
+    // Ensures the Esri RouteTask is loaded. Blocks the calling thread until loading finishes and throwing if the route service fails to load.
     private static void ensureRouteTaskLoaded() throws Exception {
 
         if (routeTask.getLoadStatus() == LoadStatus.LOADED) {
@@ -139,6 +146,7 @@ public class WalkingRouteService {
         }
     }
 
+    // Convenience overload that calculates a direct walking route from start to destination (no waypoint) by delegating to the full calculateRoute method.
     private static SafeRouteResult calculateRoute(
             Point start,
             Point destination,
@@ -154,6 +162,7 @@ public class WalkingRouteService {
         );
     }
 
+    // Requests a walking route from the Esri service. Scores the crime risk and distance then returns it as SafeRouteResult, or null if no found.
     private static SafeRouteResult calculateRoute(
             Point start,
             Point waypoint,
@@ -200,6 +209,7 @@ public class WalkingRouteService {
         );
     }
 
+    // Creates another waypoint by offsetting the midpoint of the start-end line by ALTERNATIVE_OFFSET meters perpendicular to it; returns null if start and end are the same point.
     private static Point createAlternativeWaypoint(Point start, Point end) {
 
         double dx = end.getX() - start.getX();
@@ -221,6 +231,7 @@ public class WalkingRouteService {
                 WEB_MERCATOR);
     }
 
+    // Scores a route danger by sampling points every 45 m along it, mapping each to a 90 m grid cell, and summing the risk of each distinct cell visited.
     private static double calculateRouteRisk(Polyline route, Map<String, Integer> riskGrid) {
 
         double length = GeometryEngine.length(route);
