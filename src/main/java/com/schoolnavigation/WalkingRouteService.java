@@ -41,14 +41,6 @@ public class WalkingRouteService {
         public double getRiskScore() {
             return riskScore;
         }
-
-        public double getDistanceMeters() {
-            return distanceMeters;
-        }
-
-        public List<DirectionManeuver> getDirections() {
-            return directions;
-        }
     }
 
     public static class RouteComparisonResult {

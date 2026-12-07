@@ -46,6 +46,7 @@ import java.util.concurrent.CompletableFuture;
 import com.esri.arcgisruntime.geometry.Multipoint;
 import com.esri.arcgisruntime.geometry.PointCollection;
 
+
 public class Main extends Application {
 
     private MapView mapView;
@@ -80,22 +81,20 @@ public class Main extends Application {
     private PropertyAssessment searchedProperty; // Set when an address (not a neighbourhood) was searched.
     private List<School> allSchools = List.of();
 
-    // Property data: the small sample shipped in data/ is used at once; the full
-    // dataset is downloaded from the Edmonton Open Data Portal on first run and
-    // saved here, then loaded on every later start.
-    private static final Path SAMPLE_PROPERTY_FILE =
-            Path.of(System.getProperty("user.dir"), "data", "Property_Assessment_Data_2026.csv");
-    private static final Path FULL_PROPERTY_FILE =
-            Path.of(System.getProperty("user.dir"), "data", "property_assessment_full.csv");
+
+    private static final Path SAMPLE_PROPERTY_FILE = Path.of(System.getProperty("user.dir"), "data", "Property_Assessment_Data_2026.csv");
+    private static final Path FULL_PROPERTY_FILE = Path.of(System.getProperty("user.dir"), "data", "property_assessment_full.csv");
 
 
     @Override
     public void start(Stage stage) {
         // ---------------- MAIN LAYOUT ----------------
+
         BorderPane root = new BorderPane();
         root.setStyle("-fx-background-color: #f3f6fa;");
         statusLabel = new Label("Initializing application...");
         // ---------------- TOP HEADER ----------------
+
         Label title = new Label("School to Restaurant Navigation");
         title.setStyle(
                 "-fx-font-size: 23px;" +
@@ -118,16 +117,16 @@ public class Main extends Application {
 
         // ---------------- LEFT SIDEBAR ----------------
 
-        Label schoolHeading = new Label("Select School");
+        Label schoolHeading = new Label("Select Neighbourhood ");
 
         schoolHeading.setStyle("-fx-font-size: 17px;" + "-fx-font-weight: bold;");
 
+        // School search with suggestions
         schoolSelector = new ComboBox<>();
-
         schoolSelector.setPromptText("Choose a school");
         schoolSelector.setMaxWidth(Double.MAX_VALUE);
 
-        // Neighbourhood / address search with suggestions as you type.
+        // Neighbourhood / address search with suggestions
         searchField = new TextField();
         searchField.setPromptText("Neighbourhood or address");
         searchSuggestions = new ContextMenu();
@@ -148,6 +147,7 @@ public class Main extends Application {
 
         layersHeading.setStyle("-fx-font-size: 16px;" + "-fx-font-weight: bold;");
 
+        // Restaurant Check
         restaurantCheck = new CheckBox("Restaurants");
         restaurantCheck.setOnAction(event -> {
             if (restaurantOverlay != null) {
@@ -176,12 +176,10 @@ public class Main extends Application {
         walkingRouteButton.setDisable(true);
         findSaferRouteButton.setDisable(true);
 
-// Existing styles
         findFoodButton.setStyle("-fx-background-color: #2563eb;" + "-fx-text-fill: white;" + "-fx-font-weight: bold;");
-
         returnButton.setStyle("-fx-background-color: #e2e8f0;" + "-fx-text-fill: #1e293b;");
 
-// Route button styles
+        // Route button styles
         walkingRouteButton.setStyle("-fx-background-color: #2563eb;" + "-fx-text-fill: white;" + "-fx-font-weight: bold;");
 
         findSaferRouteButton.setStyle("-fx-background-color: #16a34a;" + "-fx-text-fill: white;" + "-fx-font-weight: bold;");
@@ -222,6 +220,9 @@ public class Main extends Application {
         studentView.setPreserveRatio(false);
         leftSidebar.getChildren().add(studentView);
 
+        //API key
+        ArcGISRuntimeEnvironment.setApiKey("YOUR_ARCGIS_API_KEY");
+
         // ---------------- CENTRE MAP AREA ----------------
 
         Label mapTitle = new Label("Edmonton Map");
@@ -238,21 +239,8 @@ public class Main extends Application {
 
         // ---------------- ARCGIS MAP ----------------
 
-        String apiKey = System.getenv("ARCGIS_API_KEY");
-
-        if (apiKey == null || apiKey.isBlank()) {
-
-            Label errorMessage = new Label("ArcGIS API key not found.\n\n" + "Check your ARCGIS_API_KEY environment variable\n" + "and restart IntelliJ.");
-
-            errorMessage.setStyle("-fx-text-fill: #b91c1c;" + "-fx-font-size: 14px;" + "-fx-text-alignment: center;");
-
-            mapContainer.getChildren().add(errorMessage);
-
-            statusLabel.setText("ArcGIS API key is missing.");
-
-        } else {
-            try {
-                ArcGISRuntimeEnvironment.setApiKey(apiKey);
+        try {
+            ArcGISRuntimeEnvironment.setApiKey("AAPTaRfDnosivQf4jpmJFLXg6tQ..ZCT3Q8yXoeTuvtfUGfZrFy__FZsOruqS7CYlVuHenVNbECS3-s6t9VaYPVoojKJdWjcAFVARSEDLz-U2waannveJbRdWdI30WdTcE01N6G2jFgARsRtjXKC1DZHcDDplKQefuxvhZ3hnHmW88iM5FcKdhS3sx5PymjjfPOZMlxwcm2lJmUGNrP8-Rj_59WhJB8WZ7LPixkb5wGtNc0CichS0ytDYlwtjENxuZ2c0W4zZbIWfoZJ40Kc.AT1_8yUtTsPR");
                 ArcGISMap map = new ArcGISMap(BasemapStyle.ARCGIS_STREETS);
 
                 mapView = new MapView();
@@ -316,7 +304,6 @@ public class Main extends Application {
                 RestaurantMapBuilder.addRestaurantMarkers(restaurantOverlay, restaurants);
                 System.out.println("Restaurant markers loaded: " + restaurants.size());
             } catch (Exception e) {e.printStackTrace();}
-        }
 
 
         // ---------------- BOTTOM STATUS ----------------
@@ -935,7 +922,7 @@ public class Main extends Application {
         if (anyBus) {
             text.append("\n\n[ETS bus] = served by an ETS school special route.");
         }
-        text.append("\n\nSelect a school for details.");
+        text.append("\n\nFurther improvements will be made");
         return text.toString();
     }
 
@@ -1042,7 +1029,6 @@ public class Main extends Application {
         }
 
         // Merge both directions of a route at the same stop into one entry:
-        // "Route 652 to Strathcona Hs / Southgate". Keeps closest-stop order.
         Map<String, List<SchoolSpecial>> byRouteAndStop = new java.util.LinkedHashMap<>();
         for (SchoolSpecial special : specials) {
             String key = special.getRoute() + "|" + special.getStop();
@@ -1066,8 +1052,8 @@ public class Main extends Application {
                     .append(" to ").append(destinations)
                     .append("\n   Stop: ").append(first.getStop())
                     .append(" (").append(first.getMetres()).append(" m)");
-            // Matched only because the route starts or ends near the school,
-            // not because the route is named for it.
+
+            // Matched only the route starts or ends near the school,
             if (group.stream().noneMatch(special -> "route title".equalsIgnoreCase(special.getBasis()))) {
                 text.append("\n   (route starts/ends nearby)");
             }
